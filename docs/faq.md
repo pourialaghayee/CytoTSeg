@@ -30,7 +30,7 @@ The teacher in the study is the legacy Cellpose Cyto2 model, and Cellpose 4 uses
 
 It depends on your hardware and data. The `train` stage takes by far the longest: by default it trains 200 candidates for up to 100 epochs each.
 
-For a first check, choose the [short test settings](quickstart.md#2-configure-the-run).
+The [ICellCNN-SS quick start](quickstart.md) samples 64 images per donor and runs two trials. For ETH-CLL, see the [short test settings](eth-cll.md#2-configure-the-run).
 
 ## The run stopped. Do I have to start again?
 
@@ -60,6 +60,8 @@ The `split` stage found no patients of one group. Check two things:
 - **`data.frequency`** must match your data. The public ETH-CLL data has only 400 Hz recordings, so with `1500` the pickles are empty.
 
 ## "Expected at least one of …/CLL or …/Control"
+
+For ICellCNN-SS, run the [ZIP importer](quickstart.md#2-prepare-the-sample) once and include `--from-step normalize` in the pipeline command.
 
 `data.raw_data_root` does not point to the folder that contains `CLL/` and `Control/`. For the public ETH-CLL data, that is the unzipped `ETH_DATA_CytoTseg_Paper` folder.
 

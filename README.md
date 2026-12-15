@@ -6,11 +6,12 @@
 [![License MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Basic checks](https://github.com/pourialaghayee/CytoTSeg/actions/workflows/ci.yml/badge.svg)](https://github.com/pourialaghayee/CytoTSeg/actions/workflows/ci.yml)
 [![Documentation](https://img.shields.io/badge/Docs-online-2ea44f)](https://pourialaghayee.github.io/CytoTSeg/)
+[![ICellCNN-SS data](https://img.shields.io/badge/ICellCNN--SS_data-10.5281%2Fzenodo.5391155-blue)](https://doi.org/10.5281/zenodo.5391155)
 [![ETH-CLL data](https://img.shields.io/badge/ETH--CLL_data-10.5281%2Fzenodo.20326516-blue)](https://doi.org/10.5281/zenodo.20326516)
 
 CytoTSeg transfers the segmentation behavior of a high-capacity teacher, such as Cellpose Cyto2, into a compact U-Net student. The goal is to retain useful cell boundaries and morphology while reducing the computational cost enough for high-throughput imaging flow cytometry and deformability cytometry workflows.
 
-**Documentation:** [pourialaghayee.github.io/CytoTSeg](https://pourialaghayee.github.io/CytoTSeg/). It covers installation, a step-by-step quick start, every configuration option, and how to use your own data.
+**Documentation:** [pourialaghayee.github.io/CytoTSeg](https://pourialaghayee.github.io/CytoTSeg/). Start with the [ICellCNN-SS tutorial](https://pourialaghayee.github.io/CytoTSeg/quickstart/) to train a student on T-cell images, or follow the [ETH-CLL tutorial](https://pourialaghayee.github.io/CytoTSeg/eth-cll/) for patient classification.
 
 ![CytoTSeg workflow](Figures/CytoTSeg_workflow.png)
 
@@ -26,6 +27,8 @@ The repository now provides a configuration-driven pipeline that connects data p
 | `Unet_eval.py` | Batched inference, segmentation metrics, and runtime reporting |
 | `Morphology_extraction.py` | Extracts cell size, shape, deformation, and related descriptors |
 | `Classifier.py` | Evaluates patient-level morphology using nested cross-validation |
+| `examples/prepare_icellcnn.py` | Sample T-cell images directly from the public ICellCNN-SS ZIP |
+| `configs/icellcnn.example.json` | Short segmentation and morphology run for ICellCNN-SS |
 | `configs/eth_cll.example.json` | Reproducible starting configuration for ETH-CLL at 400 Hz |
 
 All main scripts also have standalone command-line interfaces. Run `python <script>.py --help` to see their options.
@@ -40,7 +43,7 @@ These values are study results, not guaranteed performance on every computer. Th
 
 In panel **g**, green contours show the teacher masks and red contours show the student predictions.
 
-## Quick start
+## Quick start with ICellCNN-SS
 
 ### 1. Clone the repository
 
@@ -73,7 +76,32 @@ pip install -r requirements.txt
 
 The workflow intentionally uses Cellpose 3 (`cellpose>=3.1,<4`) because the study teacher is the legacy Cyto2 model. Cellpose 4 uses a different model family.
 
-### 4. Create your configuration
+### 4. Prepare the ICellCNN-SS sample
+
+Download `ImageFlowCytometryTcellData.zip` (2.2 GB) from [Zenodo](https://zenodo.org/records/5391155). Keep it zipped and adjust the path below if needed.
+
+```bash
+python examples/prepare_icellcnn.py ~/Downloads/ImageFlowCytometryTcellData.zip
+```
+
+This samples 64 images from each of nine donors. The importer adds the prefixes expected by the split script to the original donor IDs. For example, `CLL_SS1` denotes Sézary syndrome donor SS1 and `Control_HD1` denotes healthy donor HD1. The `400` in `data_400.pkl` is a filename convention for this import.
+
+### 5. Preview and run the seven stages
+
+Start at `normalize` because the ZIP importer has already prepared the images.
+
+```bash
+python main.py all --config configs/icellcnn.example.json --from-step normalize --dry-run
+python main.py all --config configs/icellcnn.example.json --from-step normalize
+```
+
+The example trains on two donors and evaluates on the remaining seven. It tries two students for up to 20 epochs each and stops after morphology. [Inspect the results](https://pourialaghayee.github.io/CytoTSeg/results/) under `runs/icellcnn/`. If interrupted, repeat the second command to resume.
+
+## ETH-CLL with patient classification
+
+For the [ETH-CLL example](https://pourialaghayee.github.io/CytoTSeg/eth-cll/), use the same installation and a separate configuration.
+
+### Create your configuration
 
 ```bash
 cp configs/eth_cll.example.json configs/eth_cll.local.json
@@ -95,7 +123,7 @@ Edit these two values first:
 
 `device` may be `auto`, `cuda`, or `cpu`. The example file contains all available pipeline settings.
 
-### 5. Inspect the planned commands
+### Inspect the planned commands
 
 ```bash
 python main.py all --config configs/eth_cll.local.json --dry-run
@@ -103,7 +131,7 @@ python main.py all --config configs/eth_cll.local.json --dry-run
 
 This is a safe check: it prints every stage without running the models.
 
-### 6. Run the complete workflow
+### Run the complete workflow
 
 ```bash
 python main.py all --config configs/eth_cll.local.json
@@ -111,7 +139,7 @@ python main.py all --config configs/eth_cll.local.json
 
 Completed stages are skipped when their expected outputs already exist. This makes it possible to fix a later-stage problem and rerun the same command. Use `--force` only when you intentionally want to regenerate existing outputs.
 
-## Expected ETH-CLL folder layout
+### Expected ETH-CLL folder layout
 
 The automated raw-data reader expects separate `CLL` and `Control` directories. Each patient may contain one or more acquisition directories whose name, or parent name, includes `400` or `1500`; the corresponding run must contain an `images` folder.
 
@@ -148,24 +176,24 @@ The reader searches recursively, so intermediate acquisition folders may differ 
 | `morphology` | `Morphology_extraction.py` | Per-cell features and patient-enriched pickle |
 | `classify` | `Classifier.py` | Nested-CV reports, plots, and trained classifiers |
 
-Run only one section when needed:
+After importing the ICellCNN-SS ZIP, you can run one section at a time.
 
 ```bash
-python main.py prepare  --config configs/eth_cll.local.json
-python main.py train    --config configs/eth_cll.local.json
-python main.py evaluate --config configs/eth_cll.local.json
+python main.py prepare  --config configs/icellcnn.example.json --from-step normalize
+python main.py train    --config configs/icellcnn.example.json
+python main.py evaluate --config configs/icellcnn.example.json
 ```
 
 You can also resume at a named stage:
 
 ```bash
-python main.py all --config configs/eth_cll.local.json --from-step train
-python main.py all --config configs/eth_cll.local.json --from-step evaluate --to-step morphology
+python main.py all --config configs/icellcnn.example.json --from-step train
+python main.py all --config configs/icellcnn.example.json --from-step evaluate --to-step morphology
 ```
 
 ## Output structure
 
-A complete run is organized into numbered directories:
+The ICellCNN-SS example writes folders `00_prepared/` through `07_morphology/` under `runs/icellcnn/`. The ETH-CLL example also produces classification results.
 
 ```text
 runs/eth_cll_400/
@@ -244,17 +272,17 @@ Each column pairs a grayscale image (top) with its binary mask (bottom). Red mar
 
 | Dataset | Context and modality | Access |
 | --- | --- | --- |
+| ICellCNN-SS | Sézary syndrome; imaging flow cytometry | [Zenodo record 5391155](https://zenodo.org/records/5391155) |
 | ETH-CLL | Chronic lymphocytic leukemia; viscoelastic deformability cytometry | [Zenodo DOI 10.5281/zenodo.20326516](https://doi.org/10.5281/zenodo.20326516) |
 | Guck-MDS | Myelodysplastic syndrome; real-time deformability cytometry | [Zenodo record 5655848](https://zenodo.org/records/5655848) |
 | Guck-WBC | White blood cells; deformability cytometry | [MPL data repository](https://dcor.mpl.mpg.de/organization/raw_data_wbc_classification) |
-| ICellCNN-SS | Sézary syndrome; imaging flow cytometry | [Zenodo record 5391155](https://zenodo.org/records/5391155) |
 
 Datasets and pretrained model checkpoints are not bundled in this repository.
 
 ## Reproducibility and safety notes
 
 - Patient-level separation is used to reduce leakage between training and test sets.
-- The study configuration selects the largest CLL and Control patient for training. Set `single_patient_train` to `false` to use the configurable ratio strategy instead.
+- The default split selects the donor with the most images in each group for training. Ties follow sorted donor IDs. Set `single_patient_train` to `false` to use the configurable ratio strategy instead.
 - Optuna studies are stored in SQLite and can resume until `n_trials` completed trials are available.
 - The classifier requires enough patients from each class for the requested inner and outer folds.
 - Python pickle files can execute code while loading. Use only datasets and checkpoints from sources you trust.
@@ -264,7 +292,8 @@ Datasets and pretrained model checkpoints are not bundled in this repository.
 
 ```text
 .
-├── configs/                     # Example pipeline configuration
+├── configs/                     # ICellCNN-SS and ETH-CLL example configurations
+├── examples/prepare_icellcnn.py  # Import the ICellCNN-SS ZIP
 ├── docs/                        # Documentation website pages
 ├── Figures/                     # Workflow and manuscript visualizations
 ├── .github/workflows/ci.yml     # Syntax and dry-run checks
@@ -291,7 +320,7 @@ If you use CytoTSeg, please cite the associated manuscript once its final biblio
 
 > Laghaee S, Das S, Stavrakis S, deMello A, Claassen M. *CytoTSeg: Efficient Segmentation for Single-Cell Imaging Cytometry via Teacher-Student Learning*.
 
-For use of the ETH-CLL data, also cite its [Zenodo dataset record](https://doi.org/10.5281/zenodo.20326516).
+For ICellCNN-SS, also cite the [T-cell dataset](https://doi.org/10.5281/zenodo.5391155) and the [original iCellCnn study](https://doi.org/10.1016/j.crmeth.2021.100094). For ETH-CLL, cite its [Zenodo dataset record](https://doi.org/10.5281/zenodo.20326516).
 
 ## License
 

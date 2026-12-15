@@ -60,10 +60,10 @@ This installs NumPy, OpenCV, pandas, SciPy, scikit-image, scikit-learn, PyTorch,
 
 ```bash
 python -c "import torch, cellpose; print('CUDA available:', torch.cuda.is_available())"
-python main.py show-config --config configs/eth_cll.example.json
+python main.py all --config configs/icellcnn.example.json --from-step normalize --dry-run
 ```
 
 - **First command:** tells you whether PyTorch can use your GPU.
-- **Second command:** prints the example configuration and every command the pipeline would run. It runs nothing and needs no data.
+- **Second command:** previews the seven stages of the ICellCNN-SS example without loading any images or running a model.
 
-[Run the ETH-CLL example :material-arrow-right:](quickstart.md){ .md-button .md-button--primary }
+[Start with ICellCNN-SS :material-arrow-right:](quickstart.md){ .md-button .md-button--primary }

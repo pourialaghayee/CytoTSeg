@@ -122,10 +122,10 @@ body[data-md-color-primary="custom"] {
 .sample-grid { display: grid; grid-template-columns: auto 1fr; grid-template-rows: repeat(3, 1fr); align-items: center; gap: 0 .65rem; margin: .85rem auto 0; max-width: 18rem; color: var(--muted) }
 .sample-grid span { grid-column: 1 }
 /* Show four columns of panel g, using the original 1429 × 1011 study figure. */
-.micrographs { grid-area: 1/2/4/3; overflow: hidden; aspect-ratio: 295/178; width: 100%; position: relative; --x: 87; --y: 541 }
+.micrographs { grid-area: 1/2/4/3; overflow: hidden; aspect-ratio: 295/178; width: 100%; position: relative; --x: 784; --y: 541 }
 .samples:has(option[value="mds"]:checked) .micrographs { --x: 784; --y: 792 }
 .samples:has(option[value="wbc"]:checked) .micrographs { --x: 87; --y: 793 }
-.samples:has(option[value="icell"]:checked) .micrographs { --x: 784 }
+.samples:has(option[value="eth"]:checked) .micrographs { --x: 87 }
 .md-typeset .micrographs img { position: absolute; width: calc(100% * 1429 / 295); max-width: none; left: calc(-100% * var(--x) / 295); top: calc(-100% * var(--y) / 178) }
 .md-typeset .guides { grid-template-columns: repeat(3,minmax(0,1fr)); gap: .85rem }
 .md-typeset .guides.cards > ul > li { position: relative; padding: 1rem; border-color: var(--line); border-radius: .5rem; font-size: .92em }

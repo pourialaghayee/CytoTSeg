@@ -1,6 +1,8 @@
 # Outputs
 
-A complete run writes numbered folders inside `run.work_dir`. Use the [results tutorial](results.md) to load the report, display masks and check cell measurements. In this directory tree, `<f>` stands for the recording frequency (400 or 1500).
+A complete run writes numbered folders inside `run.work_dir`. Use the [results tutorial](results.md) to load the report, display masks and check cell measurements. The [ICellCNN-SS quick start](quickstart.md) writes to `runs/icellcnn/`. It uses `400` as a filename label, creates only `data_400.pkl` in `00_prepared/` and finishes at `07_morphology/`. The `source_files` list in the prepared pickle maps each image index back to the original ZIP entry.
+
+The tree below shows the [ETH-CLL example](eth-cll.md) with classification enabled. Here `<f>` stands for the recording frequency (400 or 1500).
 
 ```text
 runs/eth_cll_400/
@@ -20,7 +22,7 @@ runs/eth_cll_400/
 
 ## 00_prepared to 03_cleaned
 
-The preparation stage writes one pickle per frequency. The next three stages each write a pickle for the selected frequency. Each file contains a dictionary grouped by patient.
+For ETH-CLL, the preparation stage writes one pickle per frequency. The next three stages each write a pickle for the selected frequency. Each file contains a dictionary grouped by patient.
 
 | Key | Added by | Content |
 | --- | --- | --- |
@@ -80,6 +82,8 @@ The two mask keys follow `teacher.output_key` and `teacher.clean_key`.
 Every row of a feature table also has `Mask_ID`, `Patient_ID`, `Group` (`CLL` or `Control`), `SourceModel`, `SourceImageIdx` and `OriginalLabel`.
 
 ## 08_classification
+
+This directory is created only when `classification.enabled` is true.
 
 | File | Content |
 | --- | --- |

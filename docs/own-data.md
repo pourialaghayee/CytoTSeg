@@ -2,6 +2,8 @@
 
 Use this tutorial to train a new student from grayscale images grouped by patient. If you already have a trained student, go to [Segment new images](inference.md).
 
+For the public ICellCNN-SS ZIP, use the [quick start importer](quickstart.md#2-prepare-the-sample). For ETH-CLL, use the [ETH-CLL tutorial](eth-cll.md).
+
 The raw image loader expects the ETH-CLL directory layout. For other layouts, save the images in a Python dictionary grouped by patient and start at `normalize`. The built-in training split requires two groups.
 
 ## 1. Build a patient pickle

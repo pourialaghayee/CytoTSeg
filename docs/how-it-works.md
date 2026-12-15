@@ -11,7 +11,7 @@ CytoTSeg trains a small U-Net, the **student**, to reproduce the masks of a larg
 
 Each grayscale image is clipped at its 1st and 99th intensity percentiles and scaled to the range 0–1 by default. Cellpose Cyto2 labels individual cells. A [cleaning step](pipeline.md#clean-teacher) removes implausible objects based on size, shape and proximity to the image border.
 
-The split groups images by patient. By default, the CLL patient and the control patient with the most images supply the training set. All remaining patients form the test set. Within the training set, 15% of images are reserved for validation.
+The split groups images by patient. By default, the donor with the most images in each group supplies the training set. When counts tie, the first donor ID in sorted order wins. In the [ICellCNN-SS example](quickstart.md), those donors are SS1 and HD1. All remaining patients form the test set. Within the training set, 15% of images are reserved for validation.
 
 !!! tip "Choosing a teacher"
     The student learns from the teacher's errors as well as its successes. For a new instrument or cell type, compare candidate teachers with a small set of manual annotations before [training on your data](own-data.md#5-use-another-teacher).

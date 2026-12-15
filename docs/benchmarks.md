@@ -47,4 +47,4 @@ Each column pairs a grayscale frame with its binary mask. Red pixels mark the fo
 
     [![Five Control_7 frames and masks](assets/figures/Control_7_comparison.png)](assets/figures/Control_7_comparison.png)
 
-[Run the ETH-CLL example](quickstart.md){ .md-button } [Cite the study](citation.md){ .md-button }
+[Run the ETH-CLL example](eth-cll.md){ .md-button } [Cite the study](citation.md){ .md-button }

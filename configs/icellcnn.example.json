@@ -1,0 +1,27 @@
+{
+  "data": {
+    "raw_data_root": "~/Downloads",
+    "dataset": "icellcnn",
+    "frequency": 400
+  },
+  "run": {
+    "work_dir": "../runs/icellcnn",
+    "device": "auto"
+  },
+  "teacher": {
+    "model": "cyto2",
+    "diameter": 73.0,
+    "chunk_size": 32
+  },
+  "training": {
+    "seed": 130,
+    "n_trials": 2,
+    "epochs": 20
+  },
+  "morphology": {
+    "area_scale": 1.0
+  },
+  "classification": {
+    "enabled": false
+  }
+}

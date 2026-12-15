@@ -2,7 +2,7 @@
 
 Every stage is a standalone script, so you can run it without `main.py`. This page lists the options of each script, written from the scripts' argument definitions. Run `python <script>.py --help` to see the options of the version you have installed.
 
-For a first run, follow the [ETH-CLL quick start](quickstart.md). For settings shared across multiple stages, use the [configuration reference](configuration.md).
+For a first run, follow the [ICellCNN-SS quick start](quickstart.md). For settings shared across multiple stages, use the [configuration reference](configuration.md).
 
 ## main.py
 

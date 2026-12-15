@@ -22,10 +22,10 @@ Train a compact U-Net to reproduce Cellpose masks on your own images. Use the tr
 <div class="sample-heading">
   <strong>Segmentation examples</strong>
   <select aria-label="Choose a dataset for the segmentation examples">
+    <option value="icell">ICellCNN-SS</option>
     <option value="eth">ETH-CLL</option>
     <option value="mds">Guck-MDS</option>
     <option value="wbc">Guck-WBC</option>
-    <option value="icell">ICellCNN-SS</option>
   </select>
 </div>
 <div class="sample-grid">
@@ -46,9 +46,9 @@ Train a compact U-Net to reproduce Cellpose masks on your own images. Use the tr
 
 <div class="grid cards guides" markdown>
 
--   :material-play-circle-outline: **[Run the example](quickstart.md)**
+-   :material-play-circle-outline: **[Start with ICellCNN-SS](quickstart.md)**
 
-    Start with the public ETH-CLL data and train your first student model.
+    Train a student on T-cell images and check its masks on held-out donors.
 
 -   :material-microscope: **[Use your own data](own-data.md)**
 
@@ -66,7 +66,8 @@ Train a compact U-Net to reproduce Cellpose masks on your own images. Use the tr
 | --- | --- |
 | Understand how CytoTSeg selects a student | [Model selection](how-it-works.md#the-student-search) · [Benchmarks](benchmarks.md) |
 | Configure a run or resume a stage | [Configuration](configuration.md) · [Pipeline stages](pipeline.md) · [Command line](cli.md) |
+| Run the ETH-CLL example with patient classification | [ETH-CLL tutorial](eth-cll.md) |
 | Check masks and measure cells | [Inspect results](results.md) · [Output files](outputs.md) |
 | Reproduce or cite the study | [Datasets](datasets.md) · [Citation and license](citation.md) |
 
-The repository includes the training pipeline and an example configuration. Download the data separately and train a student to create the model weights.
+The repository includes the training pipeline and example configurations. Download the data separately and train a student to create the model weights.

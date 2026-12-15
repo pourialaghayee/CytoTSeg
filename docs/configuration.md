@@ -1,21 +1,24 @@
 # Configuration
 
-`main.py` reads one JSON file. [`configs/eth_cll.example.json`](https://github.com/pourialaghayee/CytoTSeg/blob/master/configs/eth_cll.example.json) contains the settings for the public ETH-CLL example. Copy it before editing.
+`main.py` reads one JSON file. Choose an example to match your data.
+
+| Example | Configuration | Starting point |
+| --- | --- | --- |
+| [ICellCNN-SS quick start](quickstart.md) | [`configs/icellcnn.example.json`](https://github.com/pourialaghayee/CytoTSeg/blob/master/configs/icellcnn.example.json) | Import the ZIP, then start at `normalize`. |
+| [ETH-CLL with classification](eth-cll.md) | [`configs/eth_cll.example.json`](https://github.com/pourialaghayee/CytoTSeg/blob/master/configs/eth_cll.example.json) | Set the extracted data path and start at `prepare`. |
+
+Preview the ICellCNN-SS commands without running the models.
 
 ```bash
-cp configs/eth_cll.example.json configs/eth_cll.local.json
+python main.py all --config configs/icellcnn.example.json --from-step normalize --dry-run
 ```
 
-The two required keys are `data.raw_data_root` and `run.work_dir`. The tables show the defaults used when an optional key is missing. The ETH-CLL example sets `teacher.diameter` to 13.5 pixels. It keeps Cellpose’s internal normalization enabled by leaving `teacher.disable_internal_normalization` at its default value of `false`.
+The two required keys are `data.raw_data_root` and `run.work_dir`. The ZIP importer takes the archive path on the command line, so the ICellCNN-SS run skips the stage that reads `raw_data_root`. Keep `frequency` at `400` to match the imported filename.
+
+The tables below show defaults for omitted keys. The ICellCNN-SS example sets the teacher diameter to 73 pixels, limits the search to two trials of up to 20 epochs, uses square pixels for area and disables classification. ETH-CLL uses a 13.5-pixel diameter. Both examples keep Cellpose’s internal normalization enabled.
 
 !!! tip "Relative paths"
-    Relative paths are resolved from the folder that contains the configuration file, not from your current folder. With the example file in `configs/`, `"work_dir": "../runs/eth_cll_400"` means `CytoTSeg/runs/eth_cll_400`.
-
-To check what a configuration will do, print it with all resolved commands:
-
-```bash
-python main.py show-config --config configs/eth_cll.local.json
-```
+    The pipeline resolves relative paths from the configuration file’s directory. For example, `../runs/icellcnn` in `configs/icellcnn.example.json` points to `CytoTSeg/runs/icellcnn/`.
 
 ## data
 
@@ -49,7 +52,7 @@ python main.py show-config --config configs/eth_cll.local.json
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `model` | `cyto2` | Cellpose model name, or the path to a trained Cellpose model file. |
-| `diameter` | not set | Expected cell diameter in pixels. If not set, Cellpose estimates it. The example file uses `13.5` for ETH-CLL. |
+| `diameter` | not set | Expected cell diameter in pixels. If not set, Cellpose estimates it. The examples use `73` for ICellCNN-SS and `13.5` for ETH-CLL. |
 | `chunk_size` | `256` | Number of images passed to Cellpose at once. |
 | `flow_threshold` | `0.4` | Cellpose flow-error threshold. |
 | `cellprob_threshold` | `0.0` | Cellpose cell-probability threshold. |
@@ -89,7 +92,7 @@ python main.py show-config --config configs/eth_cll.local.json
 
 | Key | Default | Meaning |
 | --- | --- | --- |
-| `area_scale` | `0.25` | Squared pixel spacing. ETH-CLL uses 0.5 µm/px, so `Area` and `HullArea` are in µm² and `EquivalentDiameter` is in µm. See [area calibration](pipeline.md#area-calibration). |
+| `area_scale` | `0.25` | ICellCNN-SS uses `1.0` for areas in square pixels. ETH-CLL uses 0.5 µm/px, so `Area` and `HullArea` are in µm² and `EquivalentDiameter` is in µm. See [area calibration](pipeline.md#area-calibration). |
 | `model_keys` | `["Ground_truth", "Unet_preds"]` | Mask sets to measure: `Ground_truth` (cleaned teacher masks) and `Unet_preds` (student masks). |
 | `save_plots` | `false` | `true` also saves feature plots per patient and per group. |
 

@@ -1,120 +1,86 @@
-# Quick start with ETH-CLL
+# Quick start with ICellCNN-SS
 
-Train a compact U-Net on the public ETH-CLL dataset, then compare its masks with Cellpose on held-out patients. You’ll finish with a trained model, per-cell measurements and a patient classification report.
+Train a small U-Net to segment T cells in bright-field images from [ICellCNN-SS](datasets.md). You’ll compare its masks with Cellpose on seven held-out donors and measure cell shape.
 
-[Install CytoTSeg](installation.md) first. Run the commands from the repository root in your activated environment.
+[Install CytoTSeg](installation.md) first. Run the commands below from the repository root in your activated Python environment. The example configuration is ready to use.
 
-!!! tip "Try the commands without downloading data"
-    Preview all nine stages with the example configuration. A dry run prints the commands without loading images, checking the data path or training a model.
+## 1. Download the images
 
-    ```bash
-    python main.py all --config configs/eth_cll.example.json --dry-run
-    ```
+Download **ImageFlowCytometryTcellData.zip** (2.2 GB) from [Zenodo record 5391155](https://zenodo.org/records/5391155). Leave the ZIP intact. The example reads it directly.
 
-## 1. Download the data
+[Download the ZIP :material-download:](https://zenodo.org/records/5391155/files/ImageFlowCytometryTcellData.zip?download=1){ .md-button .md-button--primary }
 
-Download `ETH_DATA_CytoTseg_Paper.zip` (about 0.1 GB) from [Zenodo](https://doi.org/10.5281/zenodo.20326516) and extract it in your data directory.
+The archive contains 89,375 images from five people with Sézary syndrome (`SS1`–`SS5`) and four healthy donors (`HD1`–`HD4`). The tutorial uses **64 images per donor** for a total of 576 images.
 
-```bash
-unzip ETH_DATA_CytoTseg_Paper.zip
-```
+## 2. Prepare the sample
 
-The archive contains **48,769 images** from 10 patients with chronic lymphocytic leukemia (CLL) and 10 controls. All recordings are at **400 Hz**.
-
-??? example "Expected directory structure"
-
-    ```text
-    ETH_DATA_CytoTseg_Paper/
-    ├── CLL/
-    │   ├── CLL_0/
-    │   │   ├── MA_Bl1_PBMC_400_rep1/
-    │   │   │   └── images/
-    │   │   │       ├── frame1.png
-    │   │   │       └── ...
-    │   │   └── MA_Bl1_PBMC_400_rep2/
-    │   └── ...
-    └── Control/
-        ├── Control_0/
-        └── ...
-    ```
-
-## 2. Configure the run
-
-Copy the example so you can keep your local paths separate.
+If you saved the ZIP elsewhere, replace the path below with its location.
 
 ```bash
-cp configs/eth_cll.example.json configs/eth_cll.local.json
+python examples/prepare_icellcnn.py ~/Downloads/ImageFlowCytometryTcellData.zip
 ```
 
-In `configs/eth_cll.local.json`, replace the placeholder value for `data.raw_data_root` with the absolute path to the folder containing both `CLL/` and `Control/`. Leave the other data settings unchanged.
-
-```json title="Replacement for the raw_data_root line"
-"raw_data_root": "/home/me/data/ETH_DATA_CytoTseg_Paper",
-```
-
-Choose the search budget **before** starting. Both options process all the images.
-
-=== "Short test"
-
-    Change these three values in the local configuration. A separate output folder keeps the test model and its search history separate from a full run.
-
-    | Setting | Value |
-    | --- | --- |
-    | `run.work_dir` | `"../runs/eth_cll_test"` |
-    | `training.n_trials` | `5` |
-    | `training.epochs` | `10` |
-
-    Use this run to check your setup. A short search can select a different model and yield different scores.
-
-=== "Full search"
-
-    Keep the example settings for a search of 200 trials with up to 100 epochs per trial. Training is the most computationally intensive step. Use a CUDA GPU if available.
-
-    | Setting | Value |
-    | --- | --- |
-    | `run.work_dir` | `"../runs/eth_cll_400"` |
-    | `training.n_trials` | `200` |
-    | `training.epochs` | `100` |
-
-## 3. Check the images
-
-Run just the first stage to check the data before starting Cellpose.
-
-```bash
-python main.py all --config configs/eth_cll.local.json --to-step prepare
-```
-
-With the complete public archive you should see the following counts.
+Look for this message before you continue.
 
 ```text
-400Hz: patients=20 | total_images=48769
-1500Hz: patients=0 | total_images=0
+Prepared 576 images from 9 donors in runs/icellcnn/00_prepared/data_400.pkl
 ```
 
-An empty 1500 Hz file is expected. If the 400 Hz count is zero, check the [directory layout and recording names](pipeline.md#prepare).
+The example samples images with a fixed seed across each donor’s recording folders. It stores the original ZIP paths in `source_files` alongside the grayscale images.
 
-## 4. Run the workflow
+??? info "Why do the files say 400 and CLL?"
+    CytoTSeg uses `400` as a filename convention for this import. It says nothing about the acquisition rate. The split script also expects two group prefixes. The example retains each donor ID, adding `CLL_` for SS and `Control_` for HD. For example, `CLL_SS1` refers to donor SS1 with Sézary syndrome. The prefix is a software convention and carries no diagnosis.
+
+## 3. Check the pipeline
+
+The ZIP importer has already prepared the images. **Start at `normalize`** to skip the ETH-CLL folder reader. A dry run prints the seven selected stages without running the models.
 
 ```bash
-python main.py all --config configs/eth_cll.local.json
+python main.py all --config configs/icellcnn.example.json --from-step normalize --dry-run
 ```
 
-The pipeline skips the completed preparation stage. It normalizes the images, generates and cleans teacher masks, and splits the data by patient. The default split reserves two patients for training and 18 for testing. After the student search, it evaluates the selected model, measures cell shapes and runs classification.
+```text
+Selected stages: normalize -> teacher -> clean-teacher -> split -> train -> evaluate -> morphology
+```
 
-If the run stops, fix the error and repeat the same command. When changing settings for a new experiment, choose a fresh `run.work_dir`. The pipeline checks for existing files and can reuse results from an older configuration.
+## 4. Train and evaluate
 
-## 5. Find the results
+```bash
+python main.py all --config configs/icellcnn.example.json --from-step normalize
+```
 
-Look in `runs/eth_cll_test/` for the short test or `runs/eth_cll_400/` for the full search. The paths below are relative to that directory.
+Cellpose Cyto2 generates masks using a 73-pixel diameter. The `icellcnn` [cleaning preset](pipeline.md#clean-teacher) removes implausible objects. CytoTSeg keeps all images from each donor together.
 
-| Result | File or directory |
+| Split | Donors | Images |
+| --- | --- | ---: |
+| Training and validation | SS1 and HD1 | 128 |
+| Test | SS2–SS5 and HD2–HD4 | 448 |
+
+The [example configuration](configuration.md) tries two student architectures for up to 20 epochs each and retrains the selected model. This short run demonstrates segmentation and morphology. It skips patient classification and uses a smaller search than the [study benchmarks](benchmarks.md).
+
+If the run stops, fix the error and repeat the command in this step. Completed stages are skipped. You only need to prepare the ZIP once.
+
+## 5. Inspect the results
+
+Open `runs/icellcnn/05_student/evaluation_results.json`. Check that `overall.n_patients` is **7** and `overall.n_images_total` is **448**. The Dice score measures agreement with the cleaned teacher masks. Inspect the predictions before interpreting cell measurements. In this short run, small mask fragments can inflate the object count.
+
+| Under `runs/icellcnn/` | What you’ll find |
 | --- | --- |
-| Selected architecture and threshold | `05_student/config_unet_v2.json` |
-| Trained weights | `05_student/checkpoints/best_model.pth` |
-| Test scores and speed | `05_student/evaluation_results.json` |
-| Images and masks | `06_predictions/test_unet_preds.pkl` |
-| Per-cell morphology | `07_morphology/` |
-| Patient classification | `08_classification/summary_report.txt` |
+| `04_split/train_patients.txt` and `test_patients.txt` | Donor IDs in each split |
+| `05_student/checkpoints/best_model.pth` | Trained student weights |
+| `06_predictions/test_unet_preds.pkl` | Test images, teacher masks and student predictions |
+| `07_morphology/` | Cell measurements, with areas in square pixels |
 
 [Inspect results :material-arrow-right:](results.md){ .md-button .md-button--primary }
 [Segment new images](inference.md){ .md-button }
+
+## Try a larger sample
+
+Copy `configs/icellcnn.example.json` to `configs/icellcnn.local.json` and set `run.work_dir` to `"../runs/icellcnn_large"`. Use the same new directory for the importer to keep your original results separate.
+
+```bash
+python examples/prepare_icellcnn.py ~/Downloads/ImageFlowCytometryTcellData.zip --per-donor 128 --work-dir runs/icellcnn_large
+python main.py all --config configs/icellcnn.local.json --from-step normalize
+```
+
+For a complete example with patient classification, follow the [ETH-CLL tutorial](eth-cll.md).

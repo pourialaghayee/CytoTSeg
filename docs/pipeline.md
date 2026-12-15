@@ -24,7 +24,13 @@ Two stages are optional:
 
 ## Running the pipeline
 
-In the commands below, `C` stands for your configuration file, for example `configs/eth_cll.local.json`.
+For [ICellCNN-SS](quickstart.md), first run the ZIP importer. Then use the following command to skip the ETH-CLL loader and run the seven stages from normalization through morphology.
+
+```bash
+python main.py all --config configs/icellcnn.example.json --from-step normalize
+```
+
+The table shows the general commands. Replace `C` with your configuration file. Optional stages depend on your settings.
 
 | Command | Stages it runs |
 | --- | --- |
@@ -63,7 +69,7 @@ Each stage runs as a separate process, with the same Python interpreter, from th
 - **How images are read.** All `.png` files in `images/` are read as grayscale arrays, in file-name order.
 - **What it writes.** One pickle per frequency, both always written: `{patient_id: {"images": [image, ...]}}`.
 
-This stage only understands the ETH-CLL folder layout. For other data, see [Your own data](own-data.md).
+The [ICellCNN-SS importer](quickstart.md#2-prepare-the-sample) replaces this stage for that ZIP archive. For other layouts, see [Train on your data](own-data.md).
 
 ## normalize
 
@@ -121,7 +127,7 @@ For a new kind of image, check these limits first; see [Your own data](own-data.
 `Train_test_split.py` splits the data by patient.
 
 - **Which patients take part.** Only patients whose ID starts with `CLL_` or `Control_`, and both groups must be present.
-- **Who trains.** Patients are sorted by number of images.
+- **Who trains.** Patients are sorted by number of images. Ties follow sorted patient IDs. The ICellCNN-SS example maps SS to `CLL_` and HD to `Control_` for compatibility with the split.
     - With `split.single_patient_train: true` (the default), the largest `CLL_` patient and the largest `Control_` patient form the training set. All other patients form the test set.
     - With `false`, the largest *k* patients of each group form the training set. Here *k* = max(1, floor((1 − `test_ratio`) × *n*)), and *n* is the size of the smaller group.
 - **Masks.** They are converted to binary (cell or background).
@@ -192,6 +198,8 @@ In the table, *A* is the contour area and *P* the perimeter, both in pixels:
 
 ### Area calibration
 
+The ICellCNN-SS example sets `morphology.area_scale` to `1.0` so measurements stay in image units. Read `Area` and `HullArea` as square pixels and `EquivalentDiameter` as pixels. Built-in area plots assume µm², so leave `save_plots` off until you have a physical calibration.
+
 ETH-CLL uses **0.5 µm per pixel** along both axes. With square pixels, set `morphology.area_scale` to the pixel spacing squared. The default is therefore 0.5² = **0.25 µm² per pixel²**.
 
 For example, a contour covering 100 pixel² has an `Area` of 25 µm² and an `EquivalentDiameter` of about 5.64 µm. `HullArea` uses the same area scale. Features ending in `_px` stay in pixels, and dimensionless ratios such as circularity are unchanged.
@@ -199,6 +207,8 @@ For example, a contour covering 100 pixel² has an `Area` of 25 µm² and an `Eq
 For another instrument, use its calibrated pixel spacing. A single scale cannot correct unequal horizontal and vertical spacing for all shape measurements.
 
 ## classify
+
+The ICellCNN-SS quick start disables this stage. The [ETH-CLL tutorial](eth-cll.md) includes it.
 
 `Classifier.py` takes the per-cell features of one mask set (`classification.selected_model`, by default `Unet_preds`) and works per patient:
 

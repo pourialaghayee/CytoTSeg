@@ -75,11 +75,12 @@ nav:
   - Overview: index.md
   - Getting started:
       - Installation: installation.md
-      - Quick start · ETH-CLL: quickstart.md
+      - Quick start · ICellCNN: quickstart.md
   - Tutorials:
-      - Train on your data: own-data.md
-      - Segment new images: inference.md
       - Inspect results: results.md
+      - Segment new images: inference.md
+      - ETH-CLL classification: eth-cll.md
+      - Train on your data: own-data.md
   - Method:
       - How it works: how-it-works.md
       - Benchmarks: benchmarks.md

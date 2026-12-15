@@ -2,7 +2,9 @@
 
 Use a trained student to generate binary masks without running the teacher, training a new model or providing reference masks.
 
-You need a student from a [completed training run](quickstart.md) and a [patient pickle](own-data.md#1-build-a-patient-pickle) named `new_images.pkl`. The commands below use the ETH-CLL model and a fresh directory, `runs/inference/`. Run them from the repository root.
+You need a student from a [completed training run](quickstart.md) and a [patient pickle](own-data.md#1-build-a-patient-pickle) named `new_images.pkl`. The commands below use the ICellCNN-SS student and a fresh directory, `runs/inference/`. Run them from the repository root.
+
+For an ETH-CLL student, replace `runs/icellcnn/` with the directory from your [ETH-CLL run](eth-cll.md) and use `--area-scale 0.25` for images with the same ETH-CLL calibration.
 
 ## 1. Set up a separate inference directory
 
@@ -10,15 +12,15 @@ You need a student from a [completed training run](quickstart.md) and a [patient
 
 ```bash
 mkdir -p runs/inference/checkpoints
-cp runs/eth_cll_400/05_student/config_unet_v2.json runs/inference/
-cp runs/eth_cll_400/05_student/checkpoints/best_model.pth runs/inference/checkpoints/
+cp runs/icellcnn/05_student/config_unet_v2.json runs/inference/
+cp runs/icellcnn/05_student/checkpoints/best_model.pth runs/inference/checkpoints/
 ```
 
 If the configuration still points to an existing checkpoint, the loader uses that path first. Check the **Loading checkpoint** line when you run inference.
 
 ## 2. Normalize the images
 
-Use the [normalization settings](configuration.md#normalization) from training. The ETH-CLL example uses the defaults.
+Use the [normalization settings](configuration.md#normalization) from training. Both example configurations use the defaults.
 
 ```bash
 python Data_normalization.py --input new_images.pkl \
@@ -54,12 +56,12 @@ In `predictions.pkl`, each patient's `Unet_preds` list contains one mask per inp
 
 ## 4. Measure cells
 
-For ETH-CLL, a pixel spans 0.5 µm along each axis. For a different microscope, [adjust the area scale](pipeline.md#morphology) before running this command.
+The ICellCNN-SS quick start keeps areas in square pixels. Use the same setting here for comparable images. If you have calibrated pixel spacing, [adjust the area scale](pipeline.md#area-calibration) for your instrument.
 
 ```bash
 python Morphology_extraction.py --input runs/inference/predictions.pkl \
   --output-dir runs/inference/morphology --model-keys Unet_preds \
-  --area-scale 0.25
+  --area-scale 1.0
 ```
 
 Look for `<patient>_Unet_preds_morphology.csv` in the morphology directory. The [results tutorial](results.md#3-check-per-cell-measurements) explains how to relate a cell measurement to its source frame.
