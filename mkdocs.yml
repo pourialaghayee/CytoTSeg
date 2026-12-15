@@ -1,0 +1,94 @@
+site_name: CytoTSeg
+site_description: Efficient single-cell segmentation for imaging cytometry through teacher-student learning.
+site_author: Seyedpouria Laghaee
+site_url: https://pourialaghayee.github.io/CytoTSeg/
+repo_url: https://github.com/pourialaghayee/CytoTSeg
+repo_name: GitHub
+edit_uri: edit/master/docs/
+copyright: Copyright &copy; 2026 Seyedpouria Laghaee &middot; MIT License
+
+theme:
+  name: material
+  logo: assets/cell.svg
+  favicon: assets/cell.svg
+  # System fonts: the site makes no requests to Google Fonts.
+  font: false
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - navigation.tracking
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.tabs.link
+    - toc.follow
+  icon:
+    repo: fontawesome/brands/github
+
+plugins:
+  - search
+
+# Treat broken links and section anchors as errors in `mkdocs build --strict`.
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn
+
+markdown_extensions:
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+
+extra_css:
+  - assets/docs.css
+
+nav:
+  - Overview: index.md
+  - Getting started:
+      - Installation: installation.md
+      - Quick start · ETH-CLL: quickstart.md
+  - Tutorials:
+      - Train on your data: own-data.md
+      - Segment new images: inference.md
+      - Inspect results: results.md
+  - Method:
+      - How it works: how-it-works.md
+      - Benchmarks: benchmarks.md
+      - Datasets: datasets.md
+  - Reference:
+      - Pipeline stages: pipeline.md
+      - Configuration: configuration.md
+      - Command line: cli.md
+      - Output files: outputs.md
+  - Resources:
+      - Troubleshooting: faq.md
+      - Citation & license: citation.md
