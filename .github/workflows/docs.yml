@@ -1,0 +1,55 @@
+name: Documentation
+
+# Builds the documentation website on every push and pull request.
+# Pushes to master also publish it to https://pourialaghayee.github.io/CytoTSeg/
+# (requires Settings -> Pages -> Source: "GitHub Actions").
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  # Stop outdated runs on branches and pull requests, but never stop a run
+  # on master half-way through publishing the website.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install documentation tools
+        run: python -m pip install -r docs/requirements.txt
+      - name: Build the website (fails on broken internal links)
+        run: mkdocs build --strict
+        env:
+          # Hide Material for MkDocs' end-of-life notice in the logs.
+          NO_MKDOCS_2_WARNING: "1"
+      - name: Upload the website for GitHub Pages
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

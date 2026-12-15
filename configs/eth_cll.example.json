@@ -1,6 +1,6 @@
 {
   "data": {
-    "raw_data_root": "/absolute/path/to/ETH_dataset_CytoTseg",
+    "raw_data_root": "/absolute/path/to/ETH_DATA_CytoTseg_Paper",
     "dataset": "eth400",
     "frequency": 400,
     "image_key": "normalized_images"

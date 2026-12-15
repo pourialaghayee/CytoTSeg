@@ -5,9 +5,12 @@
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![License MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Basic checks](https://github.com/pourialaghayee/CytoTSeg/actions/workflows/ci.yml/badge.svg)](https://github.com/pourialaghayee/CytoTSeg/actions/workflows/ci.yml)
+[![Documentation](https://img.shields.io/badge/Docs-online-2ea44f)](https://pourialaghayee.github.io/CytoTSeg/)
 [![ETH-CLL data](https://img.shields.io/badge/ETH--CLL_data-10.5281%2Fzenodo.20326516-blue)](https://doi.org/10.5281/zenodo.20326516)
 
 CytoTSeg transfers the segmentation behavior of a high-capacity teacher, such as Cellpose Cyto2, into a compact U-Net student. The goal is to retain useful cell boundaries and morphology while reducing the computational cost enough for high-throughput imaging flow cytometry and deformability cytometry workflows.
+
+**Documentation:** [pourialaghayee.github.io/CytoTSeg](https://pourialaghayee.github.io/CytoTSeg/). It covers installation, a step-by-step quick start, every configuration option, and how to use your own data.
 
 ![CytoTSeg workflow](Figures/CytoTSeg_workflow.png)
 
@@ -34,6 +37,8 @@ Across four public cytometry datasets, the selected students contained approxima
 These values are study results, not guaranteed performance on every computer. The reported timing experiments used an NVIDIA RTX A6000 GPU and 128 GB RAM under matched benchmarking conditions.
 
 ![Performance, runtime, morphology, and qualitative segmentation summary](Figures/CytoTSeg_performance_summary.png)
+
+In panel **g**, green contours show the teacher masks and red contours show the student predictions.
 
 ## Quick start
 
@@ -79,7 +84,7 @@ Edit these two values first:
 ```json
 {
   "data": {
-    "raw_data_root": "/absolute/path/to/ETH_dataset_CytoTseg"
+    "raw_data_root": "/absolute/path/to/ETH_DATA_CytoTseg_Paper"
   },
   "run": {
     "work_dir": "../runs/eth_cll_400",
@@ -110,14 +115,16 @@ Completed stages are skipped when their expected outputs already exist. This mak
 
 The automated raw-data reader expects separate `CLL` and `Control` directories. Each patient may contain one or more acquisition directories whose name, or parent name, includes `400` or `1500`; the corresponding run must contain an `images` folder.
 
+The public ETH-CLL archive on Zenodo (`ETH_DATA_CytoTseg_Paper.zip`) unpacks to the layout below. It contains 400 Hz recordings only, so keep `frequency` at `400`.
+
 ```text
-ETH_dataset_CytoTseg/
+ETH_DATA_CytoTseg_Paper/
 ├── CLL/
 │   ├── CLL_0/
-│   │   └── ...400.../
+│   │   └── MA_Bl1_PBMC_400_rep1/
 │   │       └── images/
-│   │           ├── frame_0001.png
-│   │           └── frame_0002.png
+│   │           ├── frame1.png
+│   │           └── frame2.png
 │   └── CLL_1/
 └── Control/
     ├── Control_0/
@@ -226,7 +233,7 @@ Dataset-specific mask-cleaning presets are available for `eth400`, `eth1500`, `g
 
 ## Qualitative examples
 
-Green contours indicate teacher masks and red contours indicate student predictions.
+Each column pairs a grayscale image (top) with its binary mask (bottom). Red marks cell pixels and blue marks the background.
 
 | CLL | Control |
 | --- | --- |
@@ -258,8 +265,11 @@ Datasets and pretrained model checkpoints are not bundled in this repository.
 ```text
 .
 ├── configs/                     # Example pipeline configuration
+├── docs/                        # Documentation website pages
 ├── Figures/                     # Workflow and manuscript visualizations
 ├── .github/workflows/ci.yml     # Syntax and dry-run checks
+├── .github/workflows/docs.yml   # Builds and publishes the documentation website
+├── mkdocs.yml                   # Documentation website settings and menu
 ├── main.py                      # End-to-end orchestrator
 ├── Data_preparation.py
 ├── Data_normalization.py
